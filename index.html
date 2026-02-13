@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MAXX AI Hindi Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  background:black;
+  font-family:Arial;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden;
+}
+
+.container{
+  text-align:center;
+}
+
+h1{
+  font-size:28px;
+  margin-bottom:20px;
+}
+
+.circle{
+  width:160px;
+  height:160px;
+  border-radius:50%;
+  background:linear-gradient(45deg,#00f2fe,#4facfe);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:50px;
+  margin:auto;
+  box-shadow:0 0 40px cyan;
+  animation:glow 2s infinite alternate;
+}
+
+@keyframes glow{
+  from{box-shadow:0 0 20px cyan;}
+  to{box-shadow:0 0 60px cyan;}
+}
+
+#status{
+  margin-top:25px;
+  font-size:18px;
+  min-height:40px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🤖 MAXX AI (Hindi Assistant)</h1>
+  <div class="circle">🎤</div>
+  <div id="status">Assistant Active... बोलिए</div>
+</div>
+
+<script>
+const statusDiv = document.getElementById("status");
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if(!SpeechRecognition){
+  alert("Chrome browser use karein");
+}
+
+const recognition = new SpeechRecognition();
+recognition.lang = "hi-IN";
+recognition.continuous = true;
+recognition.interimResults = false;
+
+recognition.start();
+
+recognition.onresult = function(event){
+  let text = event.results[event.results.length-1][0].transcript;
+  statusDiv.innerText = "आपने कहा: " + text;
+  handleCommand(text);
+};
+
+recognition.onerror = function(event){
+  statusDiv.innerText = "Error: " + event.error;
+};
+
+function handleCommand(text){
+  text = text.toLowerCase();
+  let reply = "";
+
+  if(text.includes("नमस्ते")){
+    reply = "नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?";
+  }
+  else if(text.includes("समय")){
+    reply = "अभी समय है " + new Date().toLocaleTimeString("hi-IN");
+  }
+  else if(text.includes("तारीख")){
+    reply = "आज की तारीख है " + new Date().toLocaleDateString("hi-IN");
+  }
+  else if(text.includes("यूट्यूब")){
+    reply = "यूट्यूब खोल रहा हूँ";
+    window.open("https://youtube.com");
+  }
+  else if(text.includes("गूगल")){
+    reply = "गूगल खोल रहा हूँ";
+    window.open("https://google.com");
+  }
+  else{
+    reply = "मैं इसे गूगल पर खोज रहा हूँ";
+    window.open("https://www.google.com/search?q="+text);
+  }
+
+  speak(reply);
+  statusDiv.innerText = reply;
+}
+
+function speak(message){
+  let speech = new SpeechSynthesisUtterance(message);
+  speech.lang = "hi-IN";
+  speech.rate = 1;
+  speech.pitch = 1;
+  speech.volume = 1;
+
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(speech);
+}
+</script>
+
+</body>
+</html>
